@@ -523,25 +523,23 @@ namespace SyncfusionDocument.Controllers
         {
             public string Content { get; set; }
             public string FileName { get; set; }
+            public string Format { get; set; }
         }
 
         [AcceptVerbs("Post")]
         [HttpPost]
         [EnableCors("AllowAllOrigins")]
         [Route("Export")]
-        public FileStreamResult Export(IFormCollection data)
+        public FileStreamResult Export([FromBody] SaveParameter data)
         {
-            if (data.Files.Count == 0)
-                return null;
-            string fileName = this.GetValue(data, "filename");
-            string name = fileName;
+            string name = data.FileName;
             string format = RetrieveFileType(name);
             if (string.IsNullOrEmpty(name))
             {
-                name = "Document1";
+                name = "Document1.doc";
             }
-            WDocument document = this.GetDocument(data);
-            return SaveDocument(document, format, fileName);
+            WDocument document = WordDocument.Save(data.Content);
+            return SaveDocument(document, format, name);
         }
 
         private FileStreamResult SaveDocument(WDocument document, string format, string fileName)
